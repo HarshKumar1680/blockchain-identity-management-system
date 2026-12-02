@@ -4,10 +4,12 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Dashboard — BlockID</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>⬡</text></svg>"/>
   <link rel="stylesheet" href="../css/global.css"/>
   <link rel="stylesheet" href="../css/dashboard.css"/>
 </head>
 <body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <div class="app-layout">
     <aside class="sidebar">
       <div class="sidebar-logo">
@@ -15,12 +17,12 @@
         <span class="logo-text">Block<span class="accent">ID</span></span>
       </div>
       <nav class="sidebar-nav">
-        <a href="#overview"   class="nav-item active" data-section="overview">  <span class="nav-icon">◈</span><span class="nav-label">Overview</span></a>
-        <a href="#identity"   class="nav-item"         data-section="identity"> <span class="nav-icon">◉</span><span class="nav-label">My Identity</span></a>
-        <a href="documents.html"    class="nav-item"><span class="nav-icon">◧</span><span class="nav-label">Documents</span></a>
+        <a href="#overview"           class="nav-item active" data-section="overview">  <span class="nav-icon">◈</span><span class="nav-label">Overview</span></a>
+        <a href="#identity"           class="nav-item"        data-section="identity">  <span class="nav-icon">◉</span><span class="nav-label">My Identity</span></a>
+        <a href="documents.html"      class="nav-item"><span class="nav-icon">◧</span><span class="nav-label">Documents</span></a>
         <a href="access-control.html" class="nav-item"><span class="nav-icon">◈</span><span class="nav-label">Access Control</span></a>
-        <a href="keypairs.html"     class="nav-item"><span class="nav-icon">⬡</span><span class="nav-label">Key Pairs</span></a>
-        <a href="#blockchain" class="nav-item"         data-section="blockchain"><span class="nav-icon">⬢</span><span class="nav-label">Blockchain</span></a>
+        <a href="keypairs.html"       class="nav-item"><span class="nav-icon">⬡</span><span class="nav-label">Key Pairs</span></a>
+        <a href="#blockchain"         class="nav-item"        data-section="blockchain"><span class="nav-icon">⬢</span><span class="nav-label">Blockchain</span></a>
       </nav>
       <div class="sidebar-footer">
         <div class="user-mini">
@@ -36,12 +38,19 @@
 
     <main class="main-content">
       <header class="top-bar">
-        <div class="page-title">
-          <h1 id="pageHeading">Overview</h1>
-          <p class="page-subtitle" id="pageSubtitle">Welcome to your BlockID dashboard</p>
+        <div class="top-bar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+          <div class="page-title">
+            <h1 id="pageHeading">Overview</h1>
+            <p class="page-subtitle" id="pageSubtitle">Welcome to your BlockID dashboard</p>
+          </div>
         </div>
         <div class="top-bar-actions">
-          <div class="chain-status"><span class="status-dot"></span><span>Chain Active</span></div>
+          <div class="chain-status status-healthy" id="chainStatusBadge" data-status="healthy" aria-live="polite">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span class="status-emoji" aria-hidden="true">🟢</span>
+            <span class="status-label">Healthy</span>
+          </div>
         </div>
       </header>
 
@@ -53,10 +62,57 @@
           <div class="stat-card"><div class="stat-card-icon">◧</div><div class="stat-card-info"><span class="stat-card-num" id="totalDocuments">—</span><span class="stat-card-label">Documents</span></div></div>
           <div class="stat-card"><div class="stat-card-icon">◈</div><div class="stat-card-info"><span class="stat-card-num" id="chainValid">—</span><span class="stat-card-label">Chain Status</span></div></div>
         </div>
+
         <div class="overview-grid">
           <div class="overview-card"><h3 class="card-title">Your Identity Block</h3><div id="identityMini"><div class="loading-spinner"></div></div></div>
           <div class="overview-card"><h3 class="card-title">Latest Block</h3><div id="latestBlock"><div class="loading-spinner"></div></div></div>
         </div>
+
+        <!-- Security Monitor, Attack Detection & Recovery -->
+        <div class="security-card" id="securityPanel">
+          <div class="security-header">
+            <div class="security-title-wrap">
+              <h3>Security Monitor — Attack Detection &amp; Recovery</h3>
+              <p>Simulate chain tampering, inspect cryptographic anomalies, and recover from verified snapshots.</p>
+            </div>
+            <span class="badge badge-green" id="securityStatePill">🟢 Healthy</span>
+          </div>
+
+          <div class="security-meta-row">
+            <div class="security-meta-box">
+              <div class="field-label">Current State</div>
+              <div class="security-meta-val" id="secCurrentState">Healthy</div>
+            </div>
+            <div class="security-meta-box">
+              <div class="field-label">Compromised Blocks</div>
+              <div class="security-meta-val" id="secCompromisedCount">0</div>
+            </div>
+            <div class="security-meta-box">
+              <div class="field-label">Last Verified</div>
+              <div class="security-meta-val" id="secLastChecked">—</div>
+            </div>
+          </div>
+
+          <div class="security-controls">
+            <select class="form-input security-select" id="attackTypeSelect" aria-label="Attack Simulation Type">
+              <option value="tamper_data">Tamper Block Data</option>
+              <option value="break_link">Corrupt Chain Link</option>
+              <option value="fake_block">Inject Rogue Block</option>
+            </select>
+            <button class="btn-danger" id="simulateAttackBtn">⚠ Simulate Attack</button>
+            <button class="btn-secondary" id="scanChainBtn">◈ Detect / Scan Chain</button>
+            <button class="btn-success" id="recoverChainBtn" disabled>⟳ Recover Chain</button>
+          </div>
+          <p class="security-sim-note" id="securitySimNotice" style="display:none">Attack simulation is disabled in production mode — integrity detection and recovery remain active.</p>
+
+          <div class="security-alert" id="securityAlertBanner" style="display:none"></div>
+
+          <div class="security-log-title">Security &amp; Recovery Timeline</div>
+          <div class="security-events-list" id="securityEventsList">
+            <div class="security-event-row"><span class="event-msg text-muted">Loading security log...</span></div>
+          </div>
+        </div>
+
         <div class="quick-links">
           <h3 class="card-title" style="margin-bottom:16px">Quick Actions</h3>
           <div class="quick-links-grid">
@@ -77,6 +133,7 @@
       <section class="dash-section" id="section-blockchain" style="display:none">
         <div class="blockchain-toolbar">
           <button class="btn-primary" id="validateChainBtn">◈ Validate Chain</button>
+          <button class="btn-success" id="chainRecoverBtn" style="display:none">⟳ Recover Compromised Chain</button>
           <div class="chain-info" id="chainInfo"></div>
         </div>
         <div class="blocks-list" id="blocksList"><div class="loading-spinner"></div></div>

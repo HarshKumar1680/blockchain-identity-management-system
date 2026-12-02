@@ -4,11 +4,13 @@
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Documents — BlockID</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='50' font-size='48'>⬡</text></svg>"/>
   <link rel="stylesheet" href="../css/global.css"/>
   <link rel="stylesheet" href="../css/dashboard.css"/>
   <link rel="stylesheet" href="../css/documents.css"/>
 </head>
 <body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
   <div class="app-layout">
     <aside class="sidebar">
       <div class="sidebar-logo"><div class="logo-icon">⬡</div><span class="logo-text">Block<span class="accent">ID</span></span></div>
@@ -28,8 +30,11 @@
 
     <main class="main-content">
       <header class="top-bar">
-        <div class="page-title"><h1>Document Vault</h1><p class="page-subtitle">Upload, hash &amp; verify documents on the blockchain</p></div>
-        <div class="top-bar-actions"><div class="chain-status"><span class="status-dot"></span><span>Chain Active</span></div></div>
+        <div class="top-bar-left">
+          <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Toggle Menu">☰</button>
+          <div class="page-title"><h1>Document Vault</h1><p class="page-subtitle">Upload, hash &amp; verify documents on the blockchain</p></div>
+        </div>
+        <div class="top-bar-actions"><div class="chain-status status-healthy" id="chainStatusBadge" data-status="healthy" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><span class="status-emoji" aria-hidden="true">🟢</span><span class="status-label">Healthy</span></div></div>
       </header>
 
       <!-- Upload -->

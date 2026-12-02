@@ -18,13 +18,14 @@ const userSchema = new mongoose.Schema({
 
 /* ---- Hash password + generate DID before save ---- */
 userSchema.pre('save', async function (next) {
+  if (!this.did) {
+    const entropy = crypto.randomBytes(16).toString('hex');
+    const unique  = `${this.email}:${Date.now()}:${entropy}`;
+    const hash    = crypto.createHash('sha256').update(unique).digest('hex');
+    this.did      = `did:blockid:${hash.substring(0, 32)}`;
+  }
   if (!this.isModified('password')) return next();
   this.password = await bcrypt.hash(this.password, 12);
-  if (!this.did) {
-    const unique = `${this.email}${Date.now()}${Math.random()}`;
-    const hash   = crypto.createHash('sha256').update(unique).digest('hex');
-    this.did     = `did:blockid:${hash.substring(0, 32)}`;
-  }
   next();
 });
 

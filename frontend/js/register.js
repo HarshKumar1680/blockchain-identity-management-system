@@ -17,21 +17,25 @@ document.addEventListener('DOMContentLoaded', () => {
   const miningOverlay   = document.getElementById('miningOverlay');
   const miningStatus    = document.getElementById('miningStatus');
   const miningHash      = document.getElementById('miningHash');
+  const miningBar       = document.getElementById('miningBar');
+  const toggleRegPass   = document.getElementById('toggleRegPass');
+
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   /* Password Strength */
   regPassword.addEventListener('input', () => {
-    const v  = regPassword.value;
+    const v = regPassword.value;
     let score = 0;
     if (v.length >= 8)           score++;
     if (/[A-Z]/.test(v))         score++;
     if (/[0-9]/.test(v))         score++;
     if (/[^A-Za-z0-9]/.test(v)) score++;
     const levels = [
-      { label: '',       color: '',                  width: '0%'   },
-      { label: 'Weak',   color: 'var(--red)',         width: '25%'  },
-      { label: 'Fair',   color: 'var(--yellow)',      width: '50%'  },
-      { label: 'Good',   color: 'var(--accent)',      width: '75%'  },
-      { label: 'Strong', color: 'var(--green)',       width: '100%' },
+      { label: '',       color: '',              width: '0%'   },
+      { label: 'Weak',   color: 'var(--red)',    width: '25%'  },
+      { label: 'Fair',   color: 'var(--yellow)', width: '50%'  },
+      { label: 'Good',   color: 'var(--accent)', width: '75%'  },
+      { label: 'Strong', color: 'var(--green)',  width: '100%' },
     ];
     const lvl = levels[score];
     strengthFill.style.width      = lvl.width;
@@ -41,8 +45,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   /* Toggle password */
-  document.getElementById('toggleRegPass')?.addEventListener('click', () => {
+  toggleRegPass?.addEventListener('click', () => {
     regPassword.type = regPassword.type === 'password' ? 'text' : 'password';
+    toggleRegPass.textContent = regPassword.type === 'password' ? '👁' : '🙈';
   });
 
   /* Submit */
@@ -57,9 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const confirm   = confirmPassword.value;
 
     if (!firstName || !lastName || !email || !username || !password) return showError('Please fill in all fields.');
+    if (!EMAIL_RE.test(email)) return showError('Please enter a valid email address.');
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return showError('Username: 3–20 chars, letters/numbers/underscore only.');
     if (password.length < 8) return showError('Password must be at least 8 characters.');
     if (password !== confirm) return showError('Passwords do not match.');
-    if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) return showError('Username: 3–20 chars, letters/numbers/underscore only.');
 
     setLoading(true);
     showMining();
@@ -74,20 +80,37 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function showMining() {
+    if (miningBar) {
+      miningBar.style.animation = 'none';
+      void miningBar.offsetWidth;
+      miningBar.style.animation = '';
+    }
     miningOverlay.style.display = 'flex';
-    const msgs = ['Generating SHA-256 hash...','Computing proof-of-work...','Validating nonce...','Writing to blockchain...','Anchoring your identity...'];
+    const msgs = [
+      'Generating SHA-256 hash...',
+      'Computing proof-of-work...',
+      'Validating nonce...',
+      'Writing to blockchain...',
+      'Anchoring your identity...',
+    ];
     let i = 0;
     const mi = setInterval(() => { if (i < msgs.length) miningStatus.textContent = msgs[i++]; else clearInterval(mi); }, 500);
     const hi = setInterval(() => { miningHash.textContent = fakeHash(); }, 100);
     miningOverlay._intervals = [mi, hi];
   }
+
   function finishMining(data) {
     miningOverlay._intervals?.forEach(clearInterval);
     miningStatus.textContent = '✓ Block mined successfully!';
     if (data.user?.blockHash) miningHash.textContent = data.user.blockHash.substring(0, 16) + '...';
     setTimeout(() => { hideMining(); window.location.href = 'dashboard.html'; }, 1200);
   }
-  function hideMining()   { miningOverlay.style.display = 'none'; }
+
+  function hideMining() {
+    miningOverlay._intervals?.forEach(clearInterval);
+    miningOverlay.style.display = 'none';
+  }
+
   function fakeHash()     { const c='0123456789abcdef'; let h='0000'; for(let i=0;i<12;i++) h+=c[Math.floor(Math.random()*c.length)]; return h; }
   function setLoading(on) { regBtnText.style.display = on ? 'none' : 'inline'; regSpinner.style.display = on ? 'inline-block' : 'none'; regSubmit.disabled = on; }
   function showError(msg) { regError.textContent = msg; regError.style.display = 'block'; }
